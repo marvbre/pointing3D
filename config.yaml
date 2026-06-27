@@ -1,0 +1,59 @@
+# Pointing sample generation configuration
+#
+# Coordinate system (body frame, origin at hip center):
+#   +X = person's anatomical LEFT
+#   +Y = UP (toward head)
+#   +Z = person's FORWARD direction
+#
+# Yaw angle convention:
+#   0°   = pointing straight FORWARD  (+Z)
+#   90°  = pointing directly to the SIDE  (+X for left arm, -X for right arm)
+#   180° = pointing straight BACKWARD (-Z)
+#   Arm can reach 0°→180° through its own side only (no crossing the body).
+#
+# Pitch angle:
+#   0°    = horizontal
+#   +75°  = steeply upward (anatomical shoulder limit)
+#   -60°  = steeply downward
+
+# ── Sample count ───────────────────────────────────────────────────────────────
+n_samples: 1000
+
+# ── Which source poses to include ─────────────────────────────────────────────
+# Options: "male_left", "female_right", or both
+source_poses:
+  - male_left
+  - female_right
+
+# ── Arm angle constraints (degrees) ───────────────────────────────────────────
+arm_constraints:
+  # Yaw: horizontal sweep from forward (0°) through the arm's own side to backward (180°).
+  # Values outside [0, 180] are rejected (arm cannot cross to the opposite side).
+  yaw_min_deg: 0
+  yaw_max_deg: 180
+
+  # Pitch: elevation above (+) or below (−) the horizontal plane.
+  pitch_min_deg: -60
+  pitch_max_deg: 75
+
+# ── Target distance from shoulder (metres) ────────────────────────────────────
+target_distance:
+  min_m: 0.5
+  max_m: 5.0
+
+# ── Optional: restrict target to a 3D bounding box (body frame, metres) ───────
+# Comment out to disable the bounding box filter.
+# Y of ground ≈ -0.92 (hip is 0.92 m above ground).
+target_space:
+  x_min: -3.0
+  x_max:  3.0
+  y_min: -0.9   # ground level
+  y_max:  2.0
+  z_min:  0.0   # directly to the side / behind is excluded
+  z_max:  5.0   # up to 5 m in front
+
+# ── Output ─────────────────────────────────────────────────────────────────────
+output_file: pointing_samples.json
+
+# ── Random seed (set to null for non-reproducible) ───────────────────────────
+random_seed: 42
